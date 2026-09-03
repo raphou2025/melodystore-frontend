@@ -1,0 +1,150 @@
+/* @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-light text-dark font-sans antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-white px-6 py-3 rounded-full font-semibold 
+           hover:bg-opacity-90 transform hover:scale-105 transition-all duration-300
+           shadow-lg shadow-primary/30;
+  }
+  
+  .btn-secondary {
+    @apply bg-secondary text-white px-6 py-3 rounded-full font-semibold 
+           hover:bg-opacity-90 transform hover:scale-105 transition-all duration-300
+           shadow-lg shadow-secondary/30;
+  }
+  
+  .card-hover {
+    @apply transition-all duration-300 hover:shadow-2xl hover:-translate-y-2;
+  }
+  
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent;
+  }
+
+  .section-padding {
+    @apply py-16 md:py-20;
+  }
+  
+  
+} */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-light text-dark transition-colors duration-300;
+  }
+  
+  /* Dark mode body */
+  .dark body {
+    @apply bg-dark-bg text-light;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-white px-6 py-3 rounded-full font-semibold 
+           hover:bg-opacity-90 transform hover:scale-105 transition-all duration-300
+           shadow-lg shadow-primary/30;
+  }
+  
+  /* Dark mode button */
+  .dark .btn-primary {
+    @apply shadow-primary/20;
+  }
+  
+  .btn-secondary {
+    @apply bg-secondary text-white px-6 py-3 rounded-full font-semibold 
+           hover:bg-opacity-90 transform hover:scale-105 transition-all duration-300
+           shadow-lg shadow-secondary/30;
+  }
+  
+  /* Dark mode secondary button */
+  .dark .btn-secondary {
+    @apply shadow-secondary/20;
+  }
+  
+  .card-hover {
+    @apply transition-all duration-300 hover:shadow-2xl hover:-translate-y-2;
+  }
+  
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent;
+  }
+
+  .section-padding {
+    @apply py-16 md:py-20;
+  }
+
+  /* Card styles */
+  .card {
+    @apply bg-white rounded-2xl shadow-lg transition-colors duration-300;
+  }
+  
+  .dark .card {
+    @apply bg-dark-card shadow-2xl;
+  }
+}
+
+/* Scrollbar styles - using .dark class selector */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f3f4f6;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #6C3CE1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5a2fc9;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #2a2a3e;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #6C3CE1;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #5a2fc9;
+}
+
+/* Smooth transitions */
+* {
+  transition: background-color 0.3s ease, 
+              border-color 0.3s ease, 
+              color 0.3s ease,
+              box-shadow 0.3s ease,
+              transform 0.3s ease;
+}
