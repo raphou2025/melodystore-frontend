@@ -18,11 +18,13 @@
 // export default Home;
 
 import { useState, useEffect } from 'react';
-import { productAPI, categoryAPI } from '../services/api';
+import { Link } from 'react-router-dom';
+import { productAPI } from '../services/api';
 import Hero from '../components/home/Hero';
 import ProductCard from '../components/products/ProductCard';
 import Categories from '../components/home/Categories';
-import Testimonials from '../components/home/Testimonials';
+import InstrumentPromotion from '../components/home/InstrumentPromotion';
+import InstrumentGuide from '../components/home/InstrumentGuide';
 
 const Home = () => {
   const [featuredProducts, setFeaturedProducts] = useState([]);
@@ -31,7 +33,7 @@ const Home = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await productAPI.getAll({ limit: 4 });
+        const response = await productAPI.getAll();
         setFeaturedProducts(response.data.data || []);
       } catch (error) {
         console.error('Error fetching products:', error);
@@ -57,16 +59,24 @@ const Home = () => {
             <div className="text-center">Loading...</div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {featuredProducts.map((product) => (
+              {featuredProducts.slice(0, 4).map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
+            </div>
+          )}
+          {!loading && featuredProducts.length > 4 && (
+            <div className="mt-10 text-center">
+              <Link to="/products" className="btn-primary inline-block">
+                View More
+              </Link>
             </div>
           )}
         </div>
       </section>
       
       <Categories />
-      <Testimonials />
+      <InstrumentPromotion />
+      <InstrumentGuide />
     </div>
   );
 };

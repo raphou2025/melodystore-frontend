@@ -1,5 +1,5 @@
-const ProductFilters = ({ filters, setFilters }) => {
-  const categories = ['All', 'Pianos', 'Guitars', 'Strings', 'Drums'];
+const ProductFilters = ({ filters, setFilters, categories = [] }) => {
+  const categoryNames = ['All', ...categories.map((category) => category.name)];
 
   // Handle category change
   const handleCategoryChange = (category) => {
@@ -66,7 +66,7 @@ const ProductFilters = ({ filters, setFilters }) => {
       <div className="mb-6">
         <h4 className="font-medium mb-3 text-gray-700">Category</h4>
         <div className="space-y-2">
-          {categories.map((category) => (
+          {categoryNames.map((category) => (
             <label key={category} className="flex items-center space-x-2 cursor-pointer group">
               <input
                 type="radio"

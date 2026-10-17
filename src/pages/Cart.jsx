@@ -203,13 +203,102 @@
 
 // export default Cart;
 
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { useCart } from '../context/CartContext';
-import { HiOutlineShoppingCart, HiOutlineArrowLeft, HiOutlineTrash } from 'react-icons/hi';
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
+import { orderAPI } from "../services/api";
+import {
+  HiOutlineShoppingCart,
+  HiOutlineArrowLeft,
+  HiOutlineTrash,
+} from "react-icons/hi";
 
 const Cart = () => {
-  const { cartItems, removeFromCart, updateQuantity, total, itemCount, clearCart } = useCart();
+  const {
+    cartItems,
+    removeFromCart,
+    updateQuantity,
+    total,
+    itemCount,
+    clearCart,
+  } = useCart();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [orderNumber, setOrderNumber] = useState("");
+  const [checkoutData, setCheckoutData] = useState({
+    street: "",
+    city: "",
+    state: "",
+    zip: "",
+    country: "",
+    paymentMethod: "CASH_ON_DELIVERY",
+  });
+
+  const handleCheckoutClick = () => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    setCheckoutOpen(true);
+  };
+
+  const handleCheckoutSubmit = async (event) => {
+    event.preventDefault();
+    setSubmitting(true);
+
+    try {
+      const response = await orderAPI.create({
+        items: cartItems.map((item) => ({
+          productId: item.id,
+          quantity: item.quantity,
+        })),
+        shippingAddress: {
+          street: checkoutData.street,
+          city: checkoutData.city,
+          state: checkoutData.state,
+          zip: checkoutData.zip,
+          country: checkoutData.country,
+        },
+        paymentMethod: checkoutData.paymentMethod,
+      });
+      setOrderNumber(response.data.data.orderNumber);
+      clearCart();
+      setCheckoutOpen(false);
+    } catch (error) {
+      console.error("Checkout failed:", error);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const updateCheckoutField = (field, value) => {
+    setCheckoutData((current) => ({ ...current, [field]: value }));
+  };
+
+  if (orderNumber) {
+    return (
+      <div className="min-h-[60vh] max-w-3xl mx-auto px-4 py-20 text-center">
+        <div className="rounded-2xl bg-white p-10 shadow-lg dark:bg-dark-card">
+          <h2 className="text-3xl font-display font-bold">
+            Order placed successfully
+          </h2>
+          <p className="mt-3 text-gray-600 dark:text-gray-400">
+            Your order number is <strong>{orderNumber}</strong>.
+          </p>
+          <Link
+            to="/products"
+            className="btn-primary mt-8 inline-flex items-center gap-2"
+          >
+            Continue Shopping
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (cartItems.length === 0) {
     return (
@@ -226,7 +315,10 @@ const Cart = () => {
           <p className="text-gray-600 dark:text-gray-400 text-lg mb-8">
             Start exploring our collection of premium instruments.
           </p>
-          <Link to="/products" className="btn-primary inline-flex items-center gap-2">
+          <Link
+            to="/products"
+            className="btn-primary inline-flex items-center gap-2"
+          >
             <HiOutlineArrowLeft className="h-5 w-5" />
             Browse Instruments
           </Link>
@@ -246,9 +338,14 @@ const Cart = () => {
           <h2 className="text-3xl md:text-4xl font-display font-bold">
             Your <span className="gradient-text">Cart</span>
           </h2>
-          <p className="text-gray-500 dark:text-gray-400">{itemCount} items in your cart</p>
+          <p className="text-gray-500 dark:text-gray-400">
+            {itemCount} items in your cart
+          </p>
         </div>
-        <Link to="/products" className="text-primary hover:text-primary/80 transition-colors">
+        <Link
+          to="/products"
+          className="text-primary hover:text-primary/80 transition-colors"
+        >
           Continue Shopping →
         </Link>
       </motion.div>
@@ -265,13 +362,15 @@ const Cart = () => {
                 className="flex flex-col sm:flex-row items-start sm:items-center gap-4 py-4 border-b last:border-0"
               >
                 <img
-                  src={item.images?.[0] || 'https://via.placeholder.com/100'}
+                  src={item.images?.[0] || "https://via.placeholder.com/100"}
                   alt={item.name}
                   className="w-20 h-20 object-cover rounded-lg"
                 />
-                
+
                 <div className="flex-1">
-                  <h4 className="font-semibold text-gray-800 dark:text-gray-200">{item.name}</h4>
+                  <h4 className="font-semibold text-gray-800 dark:text-gray-200">
+                    {item.name}
+                  </h4>
                   <p className="text-sm text-gray-500">{item.category?.name}</p>
                   <p className="text-lg font-bold gradient-text">
                     ${(item.price * item.quantity).toLocaleString()}
@@ -286,7 +385,9 @@ const Cart = () => {
                     >
                       -
                     </button>
-                    <span className="w-8 text-center font-medium">{item.quantity}</span>
+                    <span className="w-8 text-center font-medium">
+                      {item.quantity}
+                    </span>
                     <button
                       onClick={() => updateQuantity(item.id, item.quantity + 1)}
                       className="p-1 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full transition-colors"
@@ -294,7 +395,7 @@ const Cart = () => {
                       +
                     </button>
                   </div>
-                  
+
                   <button
                     onClick={() => removeFromCart(item.id)}
                     className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full transition-colors"
@@ -311,7 +412,7 @@ const Cart = () => {
         <div className="lg:col-span-1">
           <div className="bg-white dark:bg-dark-card rounded-2xl shadow-lg p-6 sticky top-24">
             <h3 className="text-xl font-semibold mb-6">Order Summary</h3>
-            
+
             <div className="space-y-3 mb-6">
               <div className="flex justify-between text-gray-600 dark:text-gray-400">
                 <span>Subtotal</span>
@@ -321,20 +422,72 @@ const Cart = () => {
                 <span>Shipping</span>
                 <span className="text-green-500 font-medium">Free</span>
               </div>
-              
+
               <div className="border-t dark:border-gray-700 pt-3">
                 <div className="flex justify-between font-bold text-xl">
                   <span>Total</span>
-                  <span className="gradient-text">${total.toLocaleString()}</span>
+                  <span className="gradient-text">
+                    ${total.toLocaleString()}
+                  </span>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">Free shipping on all orders</p>
+                <p className="text-xs text-gray-500 mt-1">
+                  Free shipping on all orders
+                </p>
               </div>
             </div>
-            
-            <button className="w-full btn-primary text-lg py-4">
+
+            <button
+              type="button"
+              onClick={handleCheckoutClick}
+              className="w-full btn-primary text-lg py-4"
+            >
               Proceed to Checkout
             </button>
-            
+
+            {checkoutOpen && (
+              <form
+                onSubmit={handleCheckoutSubmit}
+                className="mt-6 space-y-3 border-t pt-6 dark:border-gray-700"
+              >
+                <h4 className="font-semibold">Delivery details</h4>
+                {[
+                  ["street", "Street address"],
+                  ["city", "City"],
+                  ["state", "State / province"],
+                  ["zip", "Postal code"],
+                  ["country", "Country"],
+                ].map(([field, label]) => (
+                  <input
+                    key={field}
+                    required={["street", "city", "country"].includes(field)}
+                    value={checkoutData[field]}
+                    onChange={(event) =>
+                      updateCheckoutField(field, event.target.value)
+                    }
+                    placeholder={label}
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-dark-hover"
+                  />
+                ))}
+                <select
+                  value={checkoutData.paymentMethod}
+                  onChange={(event) =>
+                    updateCheckoutField("paymentMethod", event.target.value)
+                  }
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-dark-hover"
+                >
+                  <option value="CASH_ON_DELIVERY">Cash on delivery</option>
+                  <option value="BANK_TRANSFER">Bank transfer</option>
+                </select>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full btn-primary py-3 disabled:opacity-60"
+                >
+                  {submitting ? "Placing order..." : "Confirm order"}
+                </button>
+              </form>
+            )}
+
             <button
               onClick={clearCart}
               className="w-full mt-2 text-sm text-red-500 hover:text-red-600 transition-colors"
